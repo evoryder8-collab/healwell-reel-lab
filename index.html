@@ -41,6 +41,11 @@
    </div>
    <div class="stats" id="stats"></div>
   </section>
+  <section id="results" class="panel" hidden>
+    <div class="row"><h2>Archived &amp; below target</h2><a class="link" href="#retention">Compare retention ↓</a></div>
+    <div id="outcomes"></div>
+    <p class="help" id="outcomeNote"></p>
+  </section>
   <div class="spread">
     <section class="panel perf">
      <div class="row chartheading"><h2>Trial performance</h2><div id="modes" class="switch"></div></div>
@@ -68,7 +73,7 @@
   <section id="reels" class="chapter">
    <div class="row"><div><div class="eyebrow">01 &nbsp;/&nbsp; The campaign</div><h2>Reel index</h2></div>
     <div class="filters"><label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="Find a reel" aria-label="Find a reel by title or ID"></label>
-    <select id="status" aria-label="Filter by result"><option value="all">All results</option><option value="won">Winners</option><option value="open">In trial</option><option value="feed">On main feed</option><option value="grace">Grace period</option><option value="archived">Archived early</option><option value="missed">Below target</option></select></div>
+    <select id="status" aria-label="Filter by result"><option value="all">All results</option><option value="won">Winners</option><option value="open">In trial</option><option value="feed">On main feed</option><option value="editorial">Editorial picks</option><option value="grace">Grace period</option><option value="archived">Archived early</option><option value="missed">Below target</option></select></div>
    </div>
    <div class="panel tablebox"><div class="scroll"><table><thead><tr id="cols"></tr></thead><tbody id="rows"></tbody></table></div><p class="row" id="rowcount"></p></div>
   </section>
@@ -102,7 +107,7 @@
    <div class="panel method">
     <details open><summary>How does a trial qualify?</summary><p>These are Healwell’s editorial rules. All times run from the original publication in Zurich. An exact reading before a deadline establishes that the reel had reached the target by then. The precise crossing time can be earlier.</p>
     <div class="rules"><div><strong>Fast Track</strong>2,000 views before 2 hours</div><div><strong>Early win</strong>1,500 views before 6 hours</div><div><strong>Standard win</strong>2,000 views by 24 hours</div><div><strong>Grace period</strong>1,500 to 1,999 at 24 hours gives an unqualified reel until hour 36 to reach 2,000.</div></div>
-    <p>Earlier wins stand. Late recoveries stay separate. A feed appearance alone cannot confirm a win. A missing reading stays unknown, and an open trial has no final grade.</p></details>
+    <p>Earlier wins stand. Late recoveries stay separate. An editorial pick is a deliberate manual share without a verified trial win. Early archives have no 24 hour grade. A feed appearance alone cannot confirm a win. A missing reading stays unknown, and an open trial has no final grade.</p></details>
     <details><summary>Which numbers can we compare?</summary><p>Trial views are the last verified counts while a reel was still in trial. The latest total can include replays and, after sharing, a wider audience. A reel can keep accumulating views while the displayed trial count stays fixed. Check the reading age in each reel’s detail.</p><p>Three second hold is the percentage of views that continued past three seconds. Rates per 1,000 divide the action count by the number of accounts reached and multiply by 1,000. Metricool measures can lag native counts and can include feed activity. For creative comparisons we look for similar duration, style, audience and age. Average watch time alone cannot tell us where somebody left.</p></details>
     <details><summary>How strong is a finding?</summary><p>A <b>hunch</b> is an idea to test. We keep a finding at this level if any group has fewer than three examples. A <b>pattern</b> needs at least five relevant reels pointing the same way and an account of competing explanations. <b>Replicated</b> means the result held in another comparable batch. We mark findings as weakened or retired when later evidence contradicts them.</p><p>The prediction in each reel’s detail concerns reaching 2,000 trial views by its decision deadline. A reel can qualify early without resolving that prediction. A style baseline needs at least three comparable winners. We never use a later mixed audience reading to score an earlier prediction.</p></details>
     <details><summary>Where do these figures come from?</summary><p>Instagram’s Trial Reels screen, the public profile and Metricool’s Instagram reel analytics for @healwell.ch. Only verified campaign publications from 18 December 2026 onward enter the index. The history section uses a separate snapshot taken on 19 December, including possible collaborations, trials and repeated releases of the same edit. The first release returned in the October window was on 4 October. December covers only 17 days. Older reels have had longer to accumulate views.</p><p>Dates and times use Europe/Zurich. Reports are cumulative snapshots. Choose a date in the header to revisit an earlier edition. The CSV export reflects the selected edition. Archived covers open their saved Insights. Other covers link to the original Instagram posts. The answering smile and Watching the temple hold use frames from the published videos. Instagram can require sign in or restrict access to a trial. The VAULT anniversary thumbnail is a frame from the original video. The Cyber Monday post has a direct link while its cover is unavailable.</p></details>

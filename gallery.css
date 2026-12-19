@@ -118,3 +118,19 @@ td:first-child button{overflow-wrap:anywhere}td:first-child{padding-left:9px}
  #traces output{font-size:21px}
  #traces button{font-size:14px}
 }
+
+#results{margin-top:20px;padding:clamp(18px,2vw,28px)}
+#results h2{font:normal clamp(26px,2.45vw,34px)/1.14 var(--serif)}
+#results .row{flex-wrap:wrap;gap:9px;align-items:center}
+#results .link{align-self:center}
+#outcomes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 14px}
+#outcomes button{display:flex;align-items:center;text-align:left;gap:13px;border:1px solid #eee2ca;border-radius:12px;padding:11px;background:#fffbf4;font-size:12px;color:#536760;line-height:1.35}
+#outcomes button:hover{border-color:#a77837}
+#outcomes .thumb{width:60px;height:90px}
+#outcomes b{display:block;font-size:15px;letter-spacing:-.3px;color:var(--ink);margin:4px 0 2px}
+#outcomes small{font-size:11px;font-weight:600;color:#895814}
+#outcomes em{display:block;font-style:normal;font-size:11px;margin-top:4px}
+#outcomes .missed{background:#fff4f0;border-color:#eed1c6}
+#outcomes .missed small{color:#9b4124}
+@media(max-width:1110px){#outcomes{grid-template-columns:1fr 1fr}}
+@media(max-width:610px){#outcomes{grid-template-columns:1fr;gap:8px}#outcomes .thumb{height:76px;width:54px}#outcomes b{margin:2px 0}}
