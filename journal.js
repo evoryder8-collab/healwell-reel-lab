@@ -50,7 +50,7 @@ function showReel(r){
   const rate=n=>n==null||!r.reach?'—':num(n*1000/r.reach,2);
   const snapshot=t=>t ? date(t,true)+' · '+age((Date.parse(t)-Date.parse(r.published))/1000) : 'Unavailable';
   show(r.id+'  /  '+result(r),r.title,
-    '<p>'+date(r.published,true)+' Zurich · '+num(r.seconds,1,'s')+' · '+esc(r.opening)+' · '+esc(r.audio)+'</p>'+
+    thumb(r,'poster')+'<p>'+date(r.published,true)+' Zurich · '+num(r.seconds,1,'s')+' · '+esc(r.opening)+' · '+esc(r.audio)+'</p>'+
     (r.winViews!=null?'<p>Confirmed at '+num(r.winViews)+' trial views after '+age(r.winSeconds)+'.</p>':'')+
     (r.shared?'<p>Shared to the main feed. Later counts can include both audiences.'+(r.tier?'':' No qualifying trial count was verified.')+'</p>':'')+
     readings([['Trial views',num(r.trialViews)],['Latest views',num(r.views)]])+
@@ -72,12 +72,20 @@ function pager(page,n,go,el){
   el.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>go(page+(i?1:-1)));
 }
 function chart(reels){
-  let page=Math.floor((reels.length-1)/10), metric='trialViews';
-  const modes={trialViews:'Trial views',hold:'3s hold',shares:'Shares',saves:'Saves'};
+  let selected;
+  setupDeck(reels,r=>{
+    selected=r;
+    if($('#modes').children.length){metric='growth';draw();}
+  });
+  let page=Math.floor((reels.length-1)/10), metric='growth';
+  const modes={growth:'Growth',trialViews:'Views',hold:'3s hold',shares:'Shares',saves:'Saves'};
   $('#modes').innerHTML=Object.entries(modes).map(([m,label])=>'<button data-m="'+m+'">'+label+'</button>').join('');
   $('#modes').onclick=e=>{if(e.target.dataset.m){metric=e.target.dataset.m;draw();}};
   function draw(){
     $('#modes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',metric===b.dataset.m));
+    $('#curve').hidden=metric!=='growth';
+    $('#barsView').hidden=metric==='growth';
+    if(metric==='growth'){growth(reels,selected);return;}
     pager(page,reels.length,p=>{page=p;draw();},$('#pages'));
     const batch=reels.slice(page*10,page*10+10),hold=metric==='hold',max=Math.max(1,...batch.map(r=>r[metric]||0));
     const unit=10**Math.floor(Math.log10(max/4));
@@ -93,6 +101,7 @@ function chart(reels){
     $('#explain').innerHTML=icon('info',15)+(metric==='trialViews'?'Last verified trial counts at different ages. Select a reel for timing and feed results.':(hold?'Views continuing past three seconds. ':'Latest Metricool counts. ')+'Shared reels can include main feed activity. Select a reel for details.');
   }
   draw();
+  window.addEventListener('resize',()=>{if(metric==='growth')growth(reels,selected);});
 }
 function table(reels){
   const columns={title:'Reel',published:'Posted',trialViews:'Trial views',views:'Latest views',hold:'3s hold',shares:'Shares',decision:'Result'};
@@ -107,8 +116,8 @@ function table(reels){
       return dir*(typeof x==='string'?x.localeCompare(y):x-y);
     });
     const rows=list.slice(page*10,page*10+10);
-    $('#rows').innerHTML=rows.map(r=>'<tr><td><button><span>'+r.id+'</span>'+esc(r.title)+'</button></td><td>'+date(r.published,true)+'</td><td>'+num(r.trialViews)+'</td><td>'+num(r.views)+'</td><td>'+num(r.hold,1,'%')+'</td><td>'+num(r.shares)+'</td><td><span class="tag '+r.decision+'">'+result(r)+'</span>'+icon('right',14)+'</td></tr>').join('');
-    $('#rows').querySelectorAll('tr').forEach((tr,i)=>tr.onclick=()=>showReel(rows[i]));
+    $('#rows').innerHTML=rows.map(r=>'<tr><td><div class="cell">'+thumb(r)+'<button><span>'+r.id+'</span>'+esc(r.title)+'</button></div></td><td>'+date(r.published,true)+'</td><td>'+num(r.trialViews)+'</td><td>'+num(r.views)+'</td><td>'+num(r.hold,1,'%')+'</td><td>'+num(r.shares)+'</td><td><span class="tag '+r.decision+'">'+result(r)+'</span>'+icon('right',14)+'</td></tr>').join('');
+    $('#rows').querySelectorAll('tr').forEach((tr,i)=>tr.onclick=e=>{if(!e.target.closest("a"))showReel(rows[i]);});
     $('#rowcount').innerHTML=(list.length?'Showing '+(page*10+1)+' to '+(page*10+rows.length)+' of '+list.length+' reels':'No matching reels')+'<span></span>';
     pager(page,list.length,p=>{page=p;draw();},$('#rowcount span'));
   }
@@ -121,12 +130,12 @@ function table(reels){
 }
 function findings(notes,reels){
   function card(n,lead){
-    return '<div class="row"><div class="eyebrow">'+(lead?icon('book')+'Latest finding':date(n.date))+'</div><span class="tag">'+esc(n.level)+'</span></div><h3>'+esc(n.title)+'</h3><p>'+esc(n.summary)+'</p><button class="link">Read the evidence '+icon('arrow')+'</button>';
+    return '<div class="row"><div class="eyebrow">'+(lead?icon('book')+'Latest finding':date(n.date))+'</div><span class="tag">'+esc(n.level)+'</span></div><h3>'+esc(n.title)+'</h3><p>'+esc(n.summary)+'</p><div class="examples">'+n.ids.map(id=>{const reel=reels.find(r=>r.id===id);return thumb(reel);}).join('')+'</div><button class="link">Read the evidence '+icon('arrow')+'</button>';
   }
   function open(n){
     const parts={evidence:'What we saw',rival:'What else could explain it?',test:'What to test next',failure:'When to reconsider'};
     show(n.level+'  /  '+date(n.date),n.title,Object.entries(parts).map(([k,label])=>'<h3>'+label+'</h3><p>'+esc(n[k])+'</p>').join('')+
-    n.ids.map((id)=>'<button class="issue">'+esc(id+' · '+reels.find(r=>r.id===id).title)+icon('right')+'</button>').join(''));
+    n.ids.map((id)=>'<div class="cell">'+thumb(reels.find(r=>r.id===id))+'<button class="issue">'+esc(id+' · '+reels.find(r=>r.id===id).title)+icon('right')+'</button></div>').join(''));
     $('#detail').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>showReel(reels.find(r=>r.id===n.ids[i])));
   }
   $('#latest').innerHTML=card(notes[0],true);$('#latest button').onclick=()=>open(notes[0]);
@@ -134,8 +143,11 @@ function findings(notes,reels){
   $('#findings').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>open(notes[i]));
 }
 function baseline(history){
+  $('#outlier').innerHTML=thumb(history.reduce((a,b)=>a.views>b.views?a:b));
+  let filtered;
   function draw(){
     const m=$('#period').value, list=history.filter(r=>m==='all'||r.date.slice(5,7)===m);
+    filtered=list;trend(list);gallery(list);
     const views=list.map(r=>r.views).sort((a,b)=>a-b),n=views.length;
     const median=(views[Math.floor(n/2)]+views[Math.floor((n-1)/2)])/2;
     $('#pastNumbers').innerHTML=[['Releases',n],['Median',median],['Average',views.reduce((a,b)=>a+b,0)/n],['Without top reel',(views.reduce((a,b)=>a+b,0)-views[n-1])/(n-1)]].map(([k,v])=>'<span>'+k+'<b>'+num(v)+'</b></span>').join('');
@@ -146,9 +158,10 @@ function baseline(history){
     }).join('');
     $('#dist').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
       const r=list[i];
-      show('Historical release',date(r.date),'<p>Metricool snapshot on 19 December 2026.</p>'+readings([['Views',num(r.views)],['Accounts reached',num(r.reach)],['Shares',num(r.shares)],['Saves',num(r.saves)],['3s hold',num(r.hold,1,'%')]]));
+      show('Historical release',date(r.date),thumb(r,'poster')+'<p>Metricool snapshot on 19 December 2026.</p>'+readings([['Views',num(r.views)],['Accounts reached',num(r.reach)],['Shares',num(r.shares)],['Saves',num(r.saves)],['3s hold',num(r.hold,1,'%')]]));
     });
   }
+  window.addEventListener('resize',()=>trend(filtered));
   $('#period').onchange=draw;$('#historyCSV').onclick=()=>csv(history,'history');draw();
 }
 async function get(path){
@@ -159,6 +172,10 @@ async function init(){
   const requested=new URLSearchParams(location.search).get('report');
   const selected=dates.includes(requested)?requested:dates[0];
   const {asOf,reels,notes}=await get('reports/'+selected+'.json');
+  const [visuals,codes]=await Promise.all([get('reports/'+selected+'-visuals.json'),get('history-links.json')]);
+  reels.forEach(r=>Object.assign(r,visuals[r.id]));
+  history.forEach((r,i)=>r.code=codes[i]);
+  $('#journal').hidden=false;
   $('#edition').textContent='Report '+pad(dates.length-dates.indexOf(selected));
   $('#issues').innerHTML=icon('calendar')+date(selected)+icon('chevron',13);
   $('#issues').onclick=()=>show('Reel Lab','Report archive','<p>Each edition keeps the readings and findings available on that date. New editions are scheduled every three days.</p>'+dates.map((d,i)=>'<a class="issue" href="?report='+d+'">'+date(d)+'<small>'+(d===selected?'Selected · ':'')+'Report '+pad(dates.length-i)+'</small></a>').join(''));

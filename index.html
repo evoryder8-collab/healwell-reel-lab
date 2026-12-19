@@ -9,6 +9,8 @@
 <title>Reel Lab · Healwell by Matthew Hua</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="gallery.css">
+<script defer src="visuals.js"></script>
 <script defer src="journal.js"></script>
 </head>
 <body>
@@ -31,16 +33,26 @@
      <h1>What holds <em>attention?</em></h1>
      <p>Matthew Hua’s field journal on what makes people stop, keep watching and share a reel.</p>
     </div>
+    <div id="deck" role="region" aria-label="Trial reel carousel. Use the arrow keys to browse." tabindex="0">
+      <div id="ring"></div>
+      <div class="deckbar"><button id="prev" aria-label="Previous reel" data-icon="left"></button><div id="caption" aria-live="polite"></div><button id="next" aria-label="Next reel" data-icon="right"></button></div>
+    </div>
     <div class="signature">@healwell.ch &nbsp; · &nbsp; <span id="time"></span></div>
    </div>
    <div class="stats" id="stats"></div>
   </section>
   <div class="spread">
     <section class="panel perf">
-     <div class="row chartheading"><h2>Reel performance</h2><div id="modes" class="switch"></div></div>
-     <div class="row chartinfo"><div class="legend"><span>Trial</span><span>Winner</span><span>Feed only</span></div><div id="pages"></div></div>
+     <div class="row chartheading"><h2>Trial performance</h2><div id="modes" class="switch"></div></div>
+     <div id="curve">
+       <div id="readout"></div>
+       <div id="growth"></div>
+       <input type="range" min="0" step="1" id="scrub" aria-label="Reading by age">
+       <div class="help" id="graphHelp"></div>
+     </div>
+     <div id="barsView"><div class="row chartinfo"><div class="legend"><span>Trial</span><span>Winner</span><span>Feed only</span></div><div id="pages"></div></div>
      <div id="plot"></div>
-     <div class="help" id="explain"></div>
+     <div class="help" id="explain"></div></div>
     </section>
     <aside class="panel latest" id="latest"></aside>
   </div>
@@ -64,10 +76,16 @@
    <div class="spread">
     <div class="panel past">
      <div class="row"><h3>Views per release</h3><select id="period" aria-label="Historical month"><option value="all">All 115 reels</option><option value="10">October</option><option value="11">November</option><option value="12">1 to 17 December</option></select></div>
-     <div id="pastNumbers"></div><div id="dist"></div><div class="help">The last average excludes the most viewed reel. Each line is one release in date order. The logarithmic scale keeps both small and large counts visible.</div>
+     <div id="pastNumbers"></div>
+     <div class="row trendlabel"><strong>Rolling median</strong><span id="typical"></span></div>
+     <div id="trend" role="slider" tabindex="0" aria-label="Median views of seven consecutive releases" aria-valuemin="1"></div>
+     <div id="seven"></div><p class="help">Each point takes seven consecutive releases and shows the middle view count. Slide across to see the seven reels. The gold outline marks the median. Older releases have had longer to collect views.</p>
+     <details><summary>Individual releases</summary><div id="dist"></div><div class="help">Each line is one release in date order. The logarithmic scale keeps both small and large counts visible.</div></details>
     </div>
-    <div class="panel context"><span class="eyebrow">The outlier effect</span><h3>One reel drew 55.5% of all views.</h3><p>The 18 November reel drew <b>501,572 views</b> and 20,713 shares. The debate around it makes share counts especially hard to interpret as approval.</p><p>Across all 115 releases, the average was <b>7,859 views</b>. The median was <b>1,448</b>. Use the median to describe a typical release.</p><button class="link" id="historyCSV">Download historical data <span data-icon="download"></span></button></div>
+    <div class="panel context"><span class="eyebrow">The outlier effect</span><div id="outlier"></div><h3>One reel drew 55.5% of all views.</h3><p>The 18 November reel drew <b>501,572 views</b> and 20,713 shares. The debate around it makes share counts especially hard to interpret as approval.</p><p>Across all 115 releases, the average was <b>7,859 views</b>. The median was <b>1,448</b>. Without that one reel the average drops to <b>3,528</b>. Use the median to describe a typical release.</p><button class="link" id="historyCSV">Download historical data <span data-icon="download"></span></button></div>
    </div>
+   <div id="gallery"></div>
+   <button class="outline" id="expand"></button>
   </section>
   <section id="method" class="chapter">
    <div class="eyebrow">04 &nbsp;/&nbsp; Reading the results</div>
@@ -78,7 +96,7 @@
     <p>Earlier wins stand. Late recoveries stay separate. A feed appearance alone cannot confirm a win. A missing reading stays unknown, and an open trial has no final grade.</p></details>
     <details><summary>Which numbers can we compare?</summary><p>Trial views are the last verified counts while a reel was still in trial. The latest total can include replays and, after sharing, a wider audience. A reel can keep accumulating views while the displayed trial count stays fixed. Check the reading age in each reel’s detail.</p><p>Three second hold is the percentage of views that continued past three seconds. Rates per 1,000 divide the action count by the number of accounts reached and multiply by 1,000. Metricool measures can lag native counts and can include feed activity. For creative comparisons we look for similar duration, style, audience and age. Average watch time alone cannot tell us where somebody left.</p></details>
     <details><summary>How strong is a finding?</summary><p>A <b>hunch</b> is an idea to test. We keep a finding at this level if any group has fewer than three examples. A <b>pattern</b> needs at least five relevant reels pointing the same way and an account of competing explanations. <b>Replicated</b> means the result held in another comparable batch. We mark findings as weakened or retired when later evidence contradicts them.</p><p>The prediction in each reel’s detail concerns reaching 2,000 trial views by its decision deadline. A reel can qualify early without resolving that prediction. A style baseline needs at least three comparable winners. We never use a later mixed audience reading to score an earlier prediction.</p></details>
-    <details><summary>Where do these figures come from?</summary><p>Instagram’s Trial Reels screen, the public profile and Metricool’s Instagram reel analytics for @healwell.ch. Only verified campaign publications from 18 December 2026 onward enter the index. The history section uses a separate snapshot taken on 19 December, including possible collaborations, trials and repeated releases of the same edit. The first release returned in the October window was on 4 October. December covers only 17 days. Older reels have had longer to accumulate views.</p><p>Dates and times use Europe/Zurich. Reports are cumulative snapshots. Choose a date in the header to revisit an earlier edition. The CSV export reflects the selected edition.</p></details>
+    <details><summary>Where do these figures come from?</summary><p>Instagram’s Trial Reels screen, the public profile and Metricool’s Instagram reel analytics for @healwell.ch. Only verified campaign publications from 18 December 2026 onward enter the index. The history section uses a separate snapshot taken on 19 December, including possible collaborations, trials and repeated releases of the same edit. The first release returned in the October window was on 4 October. December covers only 17 days. Older reels have had longer to accumulate views.</p><p>Dates and times use Europe/Zurich. Reports are cumulative snapshots. Choose a date in the header to revisit an earlier edition. The CSV export reflects the selected edition. Covers link to the original Instagram posts. Instagram can require sign in or restrict access to a trial. The VAULT anniversary thumbnail is a frame from the original video. The Cyber Monday post has a direct link while its cover is unavailable.</p></details>
    </div>
   </section>
  </div>
