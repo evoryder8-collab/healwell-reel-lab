@@ -28,8 +28,9 @@ function silk(){
   $('#silk').innerHTML=art;
 }
 silk();
-const grades={editorial:'Editorial pick',archived:'Archived early',open:'In trial',shared:'Feed only',missed:'Below target',grace:'Grace period',early:'Early win',standard:'Standard win',fast_track:'Fast Track',late_recovery:'Late recovery'};
+const grades={editorial:'Editorial pick',archived:'Archived early',open:'In trial',shared:'On main feed',missed:'Below target',grace:'Grace period',early:'Early win',standard:'Standard win',fast_track:'Fast Track',late_recovery:'Late recovery'};
 const result=r=>grades[r.tier||r.decision]||'Pending';
+const inTrial=r=>!r.shared && (['open','grace'].includes(r.decision)||r.awaitingCurve);
 const dialog=$('#dialog');
 function show(heading,title,body){
   $('#detail').innerHTML='<div class="eyebrow">'+esc(heading)+'</div><h2 id="topic">'+esc(title)+'</h2>'+body;
@@ -62,7 +63,7 @@ function showReel(r){
     (r.winViews!=null?'<p>Confirmed at '+num(r.winViews)+' trial views after '+age(r.winSeconds)+'.</p>':'')+
     (r.shared?'<p>Shared to the main feed. Later counts can include both audiences.'+(r.tier?'':' No qualifying trial count was verified.')+'</p>':'')+
     readings([['Trial views',num(r.trialViews)],['Latest views',num(r.views)]])+
-    (r.awaitingCurve?'<p>Below target at the 24 hour review. Still live while we wait for the retention graph.</p>':'')+
+    (r.awaitingCurve?'<p>Below target when checked after 24 hours. Still live while we wait for the retention graph.</p>':'')+
     (r.decision==='editorial'?'<p>Selected for the main feed by editorial judgment. The last verified trial reading predates the share. The exact count at sharing is unknown.</p>':'')+
     nativeResults(r)+
     '<h3>Reading times and age</h3><p>Trial · '+snapshot(r.trialAt)+'<br>Latest · '+snapshot(r.viewsAt)+'</p>'+
@@ -136,7 +137,7 @@ function table(reels){
   function draw(){
     $('#cols').innerHTML=Object.entries(columns).map(([k,label])=>'<th aria-sort="'+(k!==key?'none':dir===1?'ascending':'descending')+'"><button data-key="'+k+'">'+label+(key!==k?'':dir===1?' ↑':' ↓')+'</button></th>').join('');
     const q=$('#search').value.toLowerCase().trim(),status=$('#status').value;
-    const list=reels.filter(r=>(r.id+' '+r.title).toLowerCase().includes(q)&&(status==='all'||(status==='feed'?r.shared:status===r.decision)));
+    const list=reels.filter(r=>(r.id+' '+r.title).toLowerCase().includes(q)&&(status==='all'||(status==='feed'?r.shared:status==='open'?inTrial(r):status===r.decision)));
     list.sort((a,b)=>{
       const x=a[key],y=b[key];
       if(x==null||y==null)return (x==null)-(y==null);
@@ -216,7 +217,7 @@ async function init(){
   $('#issues').innerHTML=icon('calendar')+issueDate(selected)+icon('chevron',13);
   $('#issues').onclick=()=>show('Reel Lab','Report archive','<p>Each edition keeps the readings and findings available on that date. New editions are scheduled every three days.</p>'+dates.map((d,i)=>'<a class="issue" href="?report='+d+'">'+issueDate(d)+'<small>'+(d===selected?'Selected · ':'')+'Report '+pad(dates.length-i)+'</small></a>').join(''));
   $('#download').onclick=()=>csv(reels,selected);
-  $('#stats').innerHTML=[['reel','Trial reels',reels.length],['award','Confirmed wins',reels.filter(r=>r.tier).length],['grid','On main feed',reels.filter(r=>r.shared).length],['clock','Still in trial',reels.filter(r=>['open','grace'].includes(r.decision)||r.awaitingCurve).length]].map(([id,label,n])=>'<div class="stat"><div>'+icon(id,19)+label+'</div><b>'+num(n)+'</b></div>').join('');
+  $('#stats').innerHTML=[['reel','Trial reels',reels.length],['award','Confirmed wins',reels.filter(r=>r.tier).length],['grid','On main feed',reels.filter(r=>r.shared).length],['clock','Still in trial',reels.filter(inTrial).length]].map(([id,label,n])=>'<div class="stat"><div>'+icon(id,19)+label+'</div><b>'+num(n)+'</b></div>').join('');
   $('#stamp').textContent='Latest reading · '+date(asOf,true)+' Zurich';
   $('#time').textContent=date(asOf,true)+' Zurich';
   chart(reels);table(reels);findings(notes,reels);baseline(history);
