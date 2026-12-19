@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#103e36">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Matthew Hua’s Instagram field journal. Follow each trial, inspect the evidence and see what to test in the next edit.">
+<title>Reel Lab · Healwell by Matthew Hua</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="journal.js"></script>
+</head>
+<body>
+<header>
+ <div class="wrap nav">
+  <a class="brand" href="#overview" aria-label="Healwell Reel Lab home"><img src="mark.svg" width="36" height="36" alt="">healwell<span>Reel Lab</span></a>
+  <nav aria-label="Journal"><a href="#overview" class="active">Overview</a><a href="#reels">Reel index</a><a href="#notes">Findings</a><a href="#history">History</a><a href="#method">Method</a></nav>
+  <div class="tools"><button id="issues" class="outline" aria-label="Choose a report" data-icon="calendar">Reports</button><button id="download" class="outline" title="Export report as CSV" aria-label="Export report as CSV" data-icon="download"></button></div>
+ </div>
+</header>
+<main class="wrap" id="overview">
+ <div id="loading" role="status">Opening the research journal…</div>
+ <noscript>This journal needs JavaScript to display its interactive charts.</noscript>
+ <div id="journal" hidden>
+  <section class="intro">
+   <div class="cover">
+    <svg id="silk" viewBox="0 0 860 290" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="copy">
+     <div class="eyebrow"><span class="dot"></span> Instagram trial reels <i></i> <span id="edition"></span></div>
+     <h1>What holds <em>attention?</em></h1>
+     <p>Matthew Hua’s field journal on what makes people stop, keep watching and share a reel.</p>
+    </div>
+    <div class="signature">@healwell.ch &nbsp; · &nbsp; <span id="time"></span></div>
+   </div>
+   <div class="stats" id="stats"></div>
+  </section>
+  <div class="spread">
+    <section class="panel perf">
+     <div class="row chartheading"><h2>Reel performance</h2><div id="modes" class="switch"></div></div>
+     <div class="row chartinfo"><div class="legend"><span>Trial</span><span>Winner</span><span>Feed only</span></div><div id="pages"></div></div>
+     <div id="plot"></div>
+     <div class="help" id="explain"></div>
+    </section>
+    <aside class="panel latest" id="latest"></aside>
+  </div>
+  <section id="reels" class="chapter">
+   <div class="row"><div><div class="eyebrow">01 &nbsp;/&nbsp; The campaign</div><h2>Reel index</h2></div>
+    <div class="filters"><label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="Find a reel" aria-label="Find a reel by title or ID"></label>
+    <select id="status" aria-label="Filter by result"><option value="all">All results</option><option value="won">Winners</option><option value="open">In trial</option><option value="feed">On main feed</option><option value="grace">Grace period</option><option value="missed">Below target</option></select></div>
+   </div>
+   <div class="panel tablebox"><div class="scroll"><table><thead><tr id="cols"></tr></thead><tbody id="rows"></tbody></table></div><p class="row" id="rowcount"></p></div>
+  </section>
+  <section id="notes" class="chapter">
+   <div class="eyebrow">02 &nbsp;/&nbsp; The evidence</div>
+   <h2>Findings &amp; next tests</h2>
+   <p class="introtext">Each dated note records an observation, an alternative explanation and what would change our minds.</p>
+   <div class="notes" id="findings"></div>
+  </section>
+  <section id="history" class="chapter">
+   <div class="eyebrow">03 &nbsp;/&nbsp; Before this campaign</div>
+   <h2>The starting point</h2>
+   <p class="introtext">1 October to 17 December 2026 · All Instagram reel releases returned by Metricool. This reference stays separate from the trial campaign.</p>
+   <div class="spread">
+    <div class="panel past">
+     <div class="row"><h3>Views per release</h3><select id="period" aria-label="Historical month"><option value="all">All 115 reels</option><option value="10">October</option><option value="11">November</option><option value="12">1 to 17 December</option></select></div>
+     <div id="pastNumbers"></div><div id="dist"></div><div class="help">The last average excludes the most viewed reel. Each line is one release in date order. The logarithmic scale keeps both small and large counts visible.</div>
+    </div>
+    <div class="panel context"><span class="eyebrow">The outlier effect</span><h3>One reel drew 55.5% of all views.</h3><p>The 18 November reel drew <b>501,572 views</b> and 20,713 shares. The debate around it makes share counts especially hard to interpret as approval.</p><p>Across all 115 releases, the average was <b>7,859 views</b>. The median was <b>1,448</b>. Use the median to describe a typical release.</p><button class="link" id="historyCSV">Download historical data <span data-icon="download"></span></button></div>
+   </div>
+  </section>
+  <section id="method" class="chapter">
+   <div class="eyebrow">04 &nbsp;/&nbsp; Reading the results</div>
+   <h2>Method &amp; sources</h2>
+   <div class="panel method">
+    <details open><summary>How does a trial qualify?</summary><p>These are Healwell’s editorial rules. All times run from the original publication in Zurich. An exact reading before a deadline establishes that the reel had reached the target by then. The precise crossing time can be earlier.</p>
+    <div class="rules"><div><strong>Fast Track</strong>2,000 views before 2 hours</div><div><strong>Early win</strong>1,500 views before 6 hours</div><div><strong>Standard win</strong>2,000 views by 24 hours</div><div><strong>Grace period</strong>1,500 to 1,999 at 24 hours gives an unqualified reel until hour 36 to reach 2,000.</div></div>
+    <p>Earlier wins stand. Late recoveries stay separate. A feed appearance alone cannot confirm a win. A missing reading stays unknown, and an open trial has no final grade.</p></details>
+    <details><summary>Which numbers can we compare?</summary><p>Trial views are the last verified counts while a reel was still in trial. The latest total can include replays and, after sharing, a wider audience. A reel can keep accumulating views while the displayed trial count stays fixed. Check the reading age in each reel’s detail.</p><p>Three second hold is the percentage of views that continued past three seconds. Rates per 1,000 divide the action count by the number of accounts reached and multiply by 1,000. Metricool measures can lag native counts and can include feed activity. For creative comparisons we look for similar duration, style, audience and age. Average watch time alone cannot tell us where somebody left.</p></details>
+    <details><summary>How strong is a finding?</summary><p>A <b>hunch</b> is an idea to test. We keep a finding at this level if any group has fewer than three examples. A <b>pattern</b> needs at least five relevant reels pointing the same way and an account of competing explanations. <b>Replicated</b> means the result held in another comparable batch. We mark findings as weakened or retired when later evidence contradicts them.</p><p>The prediction in each reel’s detail concerns reaching 2,000 trial views by its decision deadline. A reel can qualify early without resolving that prediction. A style baseline needs at least three comparable winners. We never use a later mixed audience reading to score an earlier prediction.</p></details>
+    <details><summary>Where do these figures come from?</summary><p>Instagram’s Trial Reels screen, the public profile and Metricool’s Instagram reel analytics for @healwell.ch. Only verified campaign publications from 18 December 2026 onward enter the index. The history section uses a separate snapshot taken on 19 December, including possible collaborations, trials and repeated releases of the same edit. The first release returned in the October window was on 4 October. December covers only 17 days. Older reels have had longer to accumulate views.</p><p>Dates and times use Europe/Zurich. Reports are cumulative snapshots. Choose a date in the header to revisit an earlier edition. The CSV export reflects the selected edition.</p></details>
+   </div>
+  </section>
+ </div>
+</main>
+<footer class="wrap"><span>Healwell &nbsp; / &nbsp; Matthew Hua</span><span id="stamp"></span><a href="#overview">Back to top ↑</a></footer>
+<dialog id="dialog" aria-labelledby="topic"><button class="close" aria-label="Close dialog" data-icon="close"></button><div id="detail"></div></dialog>
+</body></html>
