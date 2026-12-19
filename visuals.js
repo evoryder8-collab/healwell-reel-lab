@@ -2,6 +2,10 @@
 function reelLink(r,content,cls=''){
   if(!/^[A-Za-z0-9_-]{8,18}$/.test(r.code))throw Error('Invalid reel link');
   const label=esc(r.title||date(r.date)+' · '+num(r.views)+' views');
+  if(r.decision==='archived'){
+    if(cls.includes('poster'))return '<span class="thumb poster">'+photo(r)+'</span>';
+    return '<a class="ig '+cls+'" href="#retention-'+esc(r.id)+'" data-insights="'+esc(r.id)+'" aria-label="View archived insights for '+label+'">'+photo(r)+'<i aria-hidden="true">↗</i></a>';
+  }
   return '<a class="ig '+cls+'" href="https://www.instagram.com/reel/'+r.code+'/" aria-label="Open '+label+' on Instagram" title="Open '+label+' on Instagram" target="_blank" rel="noopener noreferrer">'+content+'</a>';
 }
 function photo(r){
@@ -12,7 +16,7 @@ const thumb=(r,cls='')=>reelLink(r,photo(r)+'<i aria-hidden="true">▶</i>','thu
 function setupDeck(reels,select){
   const deck=$('#deck'),ring=$('#ring');
   let current=Math.max(0,reels.findIndex(r=>r.id==='P21'));
-  if(reels.length>10)current=reels.length-1;
+  if(reels.length>10)current=Math.max(0,reels.map(r=>r.points.length>0).lastIndexOf(true));
   ring.innerHTML=reels.map((r,i)=>'<div class="slide" data-i="'+i+'">'+thumb(r)+'<button aria-label="Select '+esc(r.title)+'"></button></div>').join('');
   function move(i){
     current=(i+reels.length)%reels.length;
@@ -116,6 +120,40 @@ function growth(reels,r){
   };
   control.oninput=()=>inspect(+control.value);
   inspect(p.length-1);
+}
+function retention(reels){
+  const rows=reels.filter(r=>r.retentionApprox?.length);
+  if(!rows.length)return;
+  const panel=$('#retention'),control=$('#second');
+  panel.hidden=false;
+  const end=Math.max(...rows.map(r=>r.retentionApprox.length-1));
+  const x=i=>32+258*i/end, y=v=>112-v;
+  control.max=end;
+  control.value=2;
+  $('#traces').innerHTML=rows.map(r=>{
+    const values=r.retentionApprox;
+    const points=values.map((v,i)=>x(i)+','+y(v)).join(' ');
+    return '<article id="retention-'+esc(r.id)+'"><div class="cell">'+thumb(r)+'<button>'+esc(r.title)+'<small>'+r.id+' · '+num(r.trialViews)+' views</small></button><output></output></div>'+
+      '<svg viewBox="0 0 304 136" role="img" aria-label="Approximate retention from second zero in percent, '+values.join(', ')+'">'+
+      [100,50,0].map(v=>'<path d="M32 '+y(v)+'H290" stroke="#dfe7e1"/><text x="0" y="'+(y(v)+4)+'">'+v+'%</text>').join('')+
+      [0,2,Math.floor(end/2),end].map(t=>'<text x="'+x(t)+'" y="130" text-anchor="middle">'+t+'s</text>').join('')+
+      '<polyline fill="none" stroke="#117a69" stroke-width="2.6" stroke-linejoin="round" points="'+points+'"/>'+
+      '<g><path d="M0 12V112" stroke="#bb7623" stroke-dasharray="3 3"/><circle r="4.5" fill="#bb7623" stroke="white"/></g></svg></article>';
+  }).join('');
+  const cards=Array.from($('#traces').children);
+  cards.forEach((card,i)=>card.querySelector('button').onclick=()=>showReel(rows[i]));
+  control.oninput=()=>{
+    const t=Number(control.value);
+    $('#secLabel').textContent=t+'s';
+    cards.forEach((card,i)=>{
+      const v=rows[i].retentionApprox[t],cursor=card.querySelector('g');
+      card.querySelector('output').textContent=v==null?'Ended':'≈'+v+'%';
+      cursor.style.display=v==null?'none':'';
+      cursor.setAttribute('transform','translate('+x(t)+' 0)');
+      if(v!=null)cursor.querySelector('circle').setAttribute('cy',y(v));
+    });
+  };
+  control.oninput();
 }
 function trend(rows){
   const el=$('#trend'),w=Math.max(230,el.clientWidth),h=170,b=141,t=11,l=40;

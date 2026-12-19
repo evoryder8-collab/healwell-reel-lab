@@ -28,7 +28,7 @@ function silk(){
   $('#silk').innerHTML=art;
 }
 silk();
-const grades={open:'In trial',shared:'Feed only',missed:'Below target',grace:'Grace period',early:'Early win',standard:'Standard win',fast_track:'Fast Track',late_recovery:'Late recovery'};
+const grades={archived:'Archived early',open:'In trial',shared:'Feed only',missed:'Below target',grace:'Grace period',early:'Early win',standard:'Standard win',fast_track:'Fast Track',late_recovery:'Late recovery'};
 const result=r=>grades[r.tier||r.decision]||'Pending';
 const dialog=$('#dialog');
 function show(heading,title,body){
@@ -46,6 +46,14 @@ function age(s){
   if(s==null)return 'unknown';
   return Math.floor(s/3600)+'h '+pad(Math.floor(s%3600/60))+'m '+pad(Math.floor(s%60))+'s';
 }
+function nativeResults(r){
+  if(!r.retentionApprox)return '';
+  return '<h3>Instagram trial · '+date(r.trialAt,true)+'</h3>'+
+    '<p>Archived before the 24 hour check. The final outcome is unknown.</p>'+
+    readings([['Viewers',num(r.viewers)],['Follows',num(r.follows)],['Average watch',num(r.nativeWatch,1,'s')],['Skip rate',num(r.skipPct,1,'%')],['Likes',num(r.likes)],['Saves',num(r.nativeSaves)],['Comments',num(r.comments)],['Reposts',num(r.reposts)],['Shares',num(r.nativeShares)],['Share rate',num(r.sharePct,1,'%')]])+
+    '<h3>Where views came from</h3><p>Reels tab '+num(r.reelsPct,1,'%')+' · Explore '+num(r.explorePct,1,'%')+(r.profilePct==null?'':' · Profile '+num(r.profilePct,1,'%'))+'</p>'+
+    '<p>Instagram hid the share count. The earlier Metricool reading below uses its own reporting window.</p>';
+}
 function showReel(r){
   const rate=n=>n==null||!r.reach?'—':num(n*1000/r.reach,2);
   const snapshot=t=>t ? date(t,true)+' · '+age((Date.parse(t)-Date.parse(r.published))/1000) : 'Unavailable';
@@ -54,13 +62,14 @@ function showReel(r){
     (r.winViews!=null?'<p>Confirmed at '+num(r.winViews)+' trial views after '+age(r.winSeconds)+'.</p>':'')+
     (r.shared?'<p>Shared to the main feed. Later counts can include both audiences.'+(r.tier?'':' No qualifying trial count was verified.')+'</p>':'')+
     readings([['Trial views',num(r.trialViews)],['Latest views',num(r.views)]])+
+    nativeResults(r)+
     '<h3>Reading times and age</h3><p>Trial · '+snapshot(r.trialAt)+'<br>Latest · '+snapshot(r.viewsAt)+'</p>'+
     '<h3>Metricool · '+date(r.metricsAt,true)+'</h3>'+
     readings([['3s hold',num(r.hold,1,'%')],['Average watch',num(r.watch,2,'s')],['Accounts reached',num(r.reach)],['Shares',num(r.shares)],['Saves',num(r.saves)],['Shares per 1,000',rate(r.shares)],['Saves per 1,000',rate(r.saves)],['Length',num(r.seconds,1,'s')]])+
     '<h3>Before publication</h3><p>'+(r.forecast==null?'No recorded prediction.':r.forecast?'Predicted to reach 2,000 trial views by the deadline.':'Predicted to finish below 2,000 trial views by the deadline.')+'</p><p>Missing values appear as —.</p>');
 }
 function csv(rows,name){
-  const fields=Object.keys(rows[0]);
+  const fields=Array.from(new Set(rows.flatMap(Object.keys)));
   const quote=v=>'"'+String(v??'').replace(/^[=+@\-\t\r]/,"'$&").replace(/"/g,'""')+'"';
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([[fields.join(','),...rows.map(row=>fields.map(k=>quote(row[k])).join(','))].join('\r\n')],{type:'text/csv;charset=utf-8'}));
@@ -77,7 +86,7 @@ function chart(reels){
     selected=r;
     if($('#modes').children.length){metric='growth';draw();}
   });
-  let page=Math.floor((reels.length-1)/10), metric='growth';
+  let page=Math.floor(reels.indexOf(selected)/10), metric='growth';
   const modes={growth:'Growth',trialViews:'Views',hold:'3s hold',shares:'Shares',saves:'Saves'};
   $('#modes').innerHTML=Object.entries(modes).map(([m,label])=>'<button data-m="'+m+'">'+label+'</button>').join('');
   $('#modes').onclick=e=>{if(e.target.dataset.m){metric=e.target.dataset.m;draw();}};
@@ -175,10 +184,18 @@ async function init(){
   const [visuals,codes]=await Promise.all([get('reports/'+selected+'-visuals.json'),get('history-links.json')]);
   reels.forEach(r=>Object.assign(r,visuals[r.id]));
   history.forEach((r,i)=>r.code=codes[i]);
+  const issueDate=d=>date(d.slice(0,10))+(d.length>10?' · '+d.slice(11,13)+':'+d.slice(13,15):'');
+  document.addEventListener('click',event=>{
+    const link=event.target.closest('a[data-insights]');
+    if(!link)return;
+    event.preventDefault();
+    showReel(reels.find(r=>r.id===link.dataset.insights));
+  });
+  retention(reels);
   $('#journal').hidden=false;
   $('#edition').textContent='Report '+pad(dates.length-dates.indexOf(selected));
-  $('#issues').innerHTML=icon('calendar')+date(selected)+icon('chevron',13);
-  $('#issues').onclick=()=>show('Reel Lab','Report archive','<p>Each edition keeps the readings and findings available on that date. New editions are scheduled every three days.</p>'+dates.map((d,i)=>'<a class="issue" href="?report='+d+'">'+date(d)+'<small>'+(d===selected?'Selected · ':'')+'Report '+pad(dates.length-i)+'</small></a>').join(''));
+  $('#issues').innerHTML=icon('calendar')+issueDate(selected)+icon('chevron',13);
+  $('#issues').onclick=()=>show('Reel Lab','Report archive','<p>Each edition keeps the readings and findings available on that date. New editions are scheduled every three days.</p>'+dates.map((d,i)=>'<a class="issue" href="?report='+d+'">'+issueDate(d)+'<small>'+(d===selected?'Selected · ':'')+'Report '+pad(dates.length-i)+'</small></a>').join(''));
   $('#download').onclick=()=>csv(reels,selected);
   $('#stats').innerHTML=[['reel','Trial reels',reels.length],['award','Confirmed wins',reels.filter(r=>r.tier).length],['grid','On main feed',reels.filter(r=>r.shared).length],['clock','Still in trial',reels.filter(r=>['open','grace'].includes(r.decision)).length]].map(([id,label,n])=>'<div class="stat"><div>'+icon(id,19)+label+'</div><b>'+num(n)+'</b></div>').join('');
   $('#stamp').textContent='Latest reading · '+date(asOf,true)+' Zurich';
@@ -192,6 +209,7 @@ async function init(){
     links.forEach(a=>a.classList.toggle('active',a===active));
   }
   window.addEventListener('scroll',highlight,{passive:true});highlight();
+  if(/^#retention(?:-[A-Z0-9]+)?$/.test(location.hash))document.getElementById(location.hash.slice(1))?.scrollIntoView();
   if(links.some(a=>a.hash===location.hash))$(location.hash).scrollIntoView();
 }
 init().catch(e=>{console.error(e);$('#loading').textContent='The report could not load. Refresh this page to try again.';});
