@@ -67,8 +67,12 @@ function showReel(r){
     (r.decision==='editorial'?'<p>Selected for the main feed by editorial judgment. The last verified trial reading predates the share. The exact count at sharing is unknown.</p>':'')+
     nativeResults(r)+
     '<h3>Reading times and age</h3><p>Trial · '+snapshot(r.trialAt)+'<br>Latest · '+snapshot(r.viewsAt)+'</p>'+
-    '<h3>Metricool · '+date(r.metricsAt,true)+'</h3>'+
-    readings([['3s hold',num(r.hold,1,'%')],['Average watch',num(r.watch,2,'s')],['Accounts reached',num(r.reach)],['Shares',num(r.shares)],['Saves',num(r.saves)],['Shares per 1,000',rate(r.shares)],['Saves per 1,000',rate(r.saves)],['Length',num(r.seconds,1,'s')]])+
+    '<h3>Viewing and engagement</h3><p>'+
+    (r.metricsAt?'Metricool · '+date(r.metricsAt,true)+' Zurich<br>':'')+
+    (r.sharesAt?'Instagram shares · '+date(r.sharesAt,true)+' Zurich<br>':'')+
+    (r.savesAt?'Instagram saves · '+date(r.savesAt,true)+' Zurich<br>':'')+
+    (!r.metricsAt?'Three-second hold unavailable.':'')+'</p>'+
+    readings([['3s hold',num(r.hold,1,'%')],['Average watch',num(r.watch,2,'s')],['Accounts reached',num(r.reach)],['Shares',num(r.shares)],['Saves',num(r.saves)],['Shares per 1,000',r.sharesAt?'—':rate(r.shares)],['Saves per 1,000',r.savesAt?'—':rate(r.saves)],['Length',num(r.seconds,1,'s')]])+
     '<h3>Before publication</h3><p>'+(r.forecast==null?'No recorded prediction.':r.forecast?'Predicted to reach 2,000 trial views by the deadline.':'Predicted to finish below 2,000 trial views by the deadline.')+'</p><p>Missing values appear as —.</p>');
 }
 function csv(rows,name){
@@ -92,7 +96,16 @@ function chart(reels){
   let page=Math.floor(reels.indexOf(selected)/10), metric='growth';
   const modes={growth:'Growth',trialViews:'Views',hold:'3s hold',shares:'Shares',saves:'Saves'};
   $('#modes').innerHTML=Object.entries(modes).map(([m,label])=>'<button data-m="'+m+'">'+label+'</button>').join('');
-  $('#modes').onclick=e=>{if(e.target.dataset.m){metric=e.target.dataset.m;draw();}};
+  $('#modes').onclick=e=>{
+    if(!e.target.dataset.m)return;
+    metric=e.target.dataset.m;
+    if(metric==='growth')page=Math.floor(reels.indexOf(selected)/10);
+    else if(!reels.slice(page*10,page*10+10).some(r=>r[metric]!=null)){
+      const last=reels.map(r=>r[metric]!=null).lastIndexOf(true);
+      if(last>=0)page=Math.floor(last/10);
+    }
+    draw();
+  };
   function draw(){
     $('#modes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',metric===b.dataset.m));
     $('#curve').hidden=metric!=='growth';
@@ -105,12 +118,16 @@ function chart(reels){
     const format=v=>hold?num(v,1,'%'):num(v);
     let html='';
     for(let i=0;i<5;i++)html+='<div class="tick" style="bottom:'+25*i+'%"><span>'+ (i*step>=1000?num(i*step/1000,1)+'k':format(i*step))+'</span></div>';
+    $('#plot').dataset.metric=metric;
     $('#plot').innerHTML=html+'<div class="bars">'+batch.map(r=>{
       const v=r[metric], label=esc(r.title)+' · '+format(v);
-      return '<button class="col '+(r.tier?'winner':r.shared?'feed':'')+'" data-name="'+label+'" aria-label="'+r.id+' '+label+' '+result(r)+'"><span class="bar" style="height:'+(v?25*v/step:0)+'%"><b>'+format(v)+'</b></span><small>'+r.id+'</small></button>';
+      return '<button class="col '+(r.tier?'winner':r.shared?'feed':'')+'" data-name="'+label+'" aria-label="'+r.id+' '+label+' '+result(r)+'"><span class="bar" style="height:'+(v?25*v/step:0)+'%"><b'+(v==null?' class="missing"':'')+'>'+format(v)+'</b></span><small>'+r.id+'</small></button>';
     }).join('')+'</div>';
     $('#plot').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>showReel(batch[i]));
-    $('#explain').innerHTML=icon('info',15)+(metric==='trialViews'?'Last verified trial counts at different ages. Select a reel for timing and feed results.':(hold?'Views continuing past three seconds. ':'Latest Metricool counts. ')+'Shared reels can include main feed activity. Select a reel for details.');
+    const coverage=reels.filter(r=>r[metric]!=null).length+' of '+reels.length+' reels measured. ';
+    const source=hold?'Metricool reports the percentage of views continuing past three seconds. ':
+      reels.some(r=>r[metric+'At'])?'Instagram and Metricool counts. ':'Metricool counts. ';
+    $('#explain').innerHTML=icon('info',15)+(metric==='trialViews'?'Last verified trial counts at different ages. Select a reel for timing and feed results.':coverage+source+'A dash means unavailable. Shared reels can include main feed activity. Select a reel for reading times.');
   }
   draw();
   window.addEventListener('resize',()=>{if(metric==='growth')growth(reels,selected);});

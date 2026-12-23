@@ -63,3 +63,9 @@ th,td{padding:14px 8px;font-size:12px}th:first-child,td:first-child{padding-left
 #pastNumbers{gap:10px;justify-content:space-between}
 @media(max-width:520px){#pastNumbers{display:grid;grid-template-columns:1fr 1fr}#pages:not(:empty){position:absolute;right:0;top:27px}.chartinfo{position:relative}.perf:has(#pages:not(:empty)) #plot{margin-top:58px}}
 @media(min-width:881px) and (max-width:980px){.chartheading{align-items:start;gap:10px;flex-direction:column}}
+@media(max-width:880px){
+  #plot:is([data-metric=hold],[data-metric=shares],[data-metric=saves]) .bar b{display:block;font-size:11px;font-variant-numeric:tabular-nums}
+}
+@media(max-width:530px){
+  #plot[data-metric=hold] .bar b:not(.missing){writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg)}
+}
